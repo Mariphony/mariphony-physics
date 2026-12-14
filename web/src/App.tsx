@@ -1,12 +1,4 @@
-import {
-  Activity,
-  Atom,
-  AudioWaveform,
-  Droplets,
-  Waves,
-} from 'lucide-react'
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { Badge } from './components/ui/badge'
 import { API_BASE_URL } from './lib/api'
 import type { Workspace } from './types'
 
@@ -26,46 +18,22 @@ const Acidification = lazy(() =>
   })),
 )
 
-const workspaces: {
-  id: Workspace
-  shortLabel: string
-  icon: typeof Waves
-}[] = [
-  { id: 'tank', shortLabel: 'Tank modes', icon: Atom },
-  { id: 'particle', shortLabel: 'Particle motion', icon: Activity },
-  { id: 'acidification', shortLabel: 'Ocean acidification', icon: Droplets },
+const tabs: { id: Workspace; label: string }[] = [
+  { id: 'tank', label: 'Tank Calibrator' },
+  { id: 'particle', label: 'Particle Motion' },
+  { id: 'acidification', label: 'Acidification' },
 ]
-
-const workspaceInfo: Record<Workspace, { title: string; subtitle: string; index: string }> = {
-  tank: {
-    title: 'Tank artifact calibrator',
-    subtitle: 'Map cavity modes before your next acoustic experiment.',
-    index: '01 / CALIBRATION',
-  },
-  particle: {
-    title: 'Particle motion explorer',
-    subtitle: 'Resolve pressure and vector motion from near field to far field.',
-    index: '02 / WAVE FIELD',
-  },
-  acidification: {
-    title: 'Acidification acoustics',
-    subtitle: 'Compare seawater absorption as ocean chemistry shifts.',
-    index: '03 / OCEAN CHANGE',
-  },
-}
 
 function App() {
   const [active, setActive] = useState<Workspace>('tank')
   const [apiOnline, setApiOnline] = useState(false)
-  const info = workspaceInfo[active]
 
   useEffect(() => {
     let mounted = true
     const checkApi = async () => {
       try {
         const response = await fetch(`${API_BASE_URL}/health`)
-        if (!response.ok) throw new Error(`Health check failed (${response.status})`)
-        if (mounted) setApiOnline(true)
+        if (mounted) setApiOnline(response.ok)
       } catch {
         if (mounted) setApiOnline(false)
       }
@@ -82,60 +50,45 @@ function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <a className="brand" href="#" aria-label="Mariphony workbench home">
-          <span className="brand-mark"><AudioWaveform size={20} strokeWidth={1.8} /></span>
-          <span className="brand-name">mariphony<span> / </span>physics</span>
-        </a>
-        <div className="topbar-divider" />
-        <span className="topbar-context">OCEAN SOUND WORKBENCH</span>
-        <nav className="workspace-nav" aria-label="Scientific workspaces" role="tablist">
-          {workspaces.map(({ id, shortLabel, icon: Icon }) => (
+        <div className="wordmark">
+          MARIPHONY <span>PHYSICS</span>
+        </div>
+
+        <nav className="tabbar" aria-label="Workspaces" role="tablist">
+          {tabs.map(({ id, label }) => (
             <button
               key={id}
               type="button"
               role="tab"
               aria-selected={active === id}
-              className={`nav-tab ${active === id ? 'nav-tab-active' : ''}`}
+              className="tab"
               onClick={() => setActive(id)}
             >
-              <Icon size={15} strokeWidth={1.8} />
-              <span>{shortLabel}</span>
+              {label}
             </button>
           ))}
         </nav>
-        <div className="topbar-end">
-          <Badge tone={apiOnline ? 'success' : 'amber'}>
-            <span className={apiOnline ? 'status-dot' : 'status-dot status-dot-offline'} />
-            {apiOnline ? 'API CONNECTED' : 'API OFFLINE'}
-          </Badge>
+
+        <div className={`status ${apiOnline ? 'status-online' : ''}`} role="status">
+          <span className="status-dot" />
+          <span>{apiOnline ? 'API online' : 'API offline'}</span>
         </div>
       </header>
 
-      <main className="main-shell">
-        <div className="workspace-intro">
-          <div>
-            <div className="eyebrow">{info.index}</div>
-            <h1>{info.title}</h1>
-            <p>{info.subtitle}</p>
-          </div>
-          <div className="intro-method">
-            <Waves size={16} />
-            <span>SI UNITS · SCIENTIFIC MODELS</span>
-          </div>
-        </div>
-
-        <Suspense fallback={<div className="workspace-loading">Loading scientific workspace…</div>}>
+      <main className="app-body">
+        <Suspense
+          fallback={
+            <div className="state">
+              <span className="spinner" />
+              <span>Loading workspace</span>
+            </div>
+          }
+        >
           {active === 'tank' && <TankCalibrator />}
           {active === 'particle' && <ParticleMotion />}
           {active === 'acidification' && <Acidification />}
         </Suspense>
       </main>
-
-      <footer className="app-footer">
-        <span><span className="footer-led" /> MARIPHONY PHYSICS · 0.1.0</span>
-        <span>MACKENZIE · FRANCOIS–GARRISON · KINSLER</span>
-        <a href="http://127.0.0.1:8000/docs" target="_blank" rel="noreferrer">API REFERENCE ↗</a>
-      </footer>
     </div>
   )
 }

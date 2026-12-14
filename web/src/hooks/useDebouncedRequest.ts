@@ -25,7 +25,7 @@ export function useDebouncedRequest<T>(
       setLoading(true)
       setError(null)
       setData(null)
-      void postJson<T>(path, payload, controller.signal)
+      void postJson<T>(path, JSON.parse(payloadKey) as object, controller.signal)
         .then(setData)
         .catch((cause: unknown) => {
           if (!controller.signal.aborted) {
