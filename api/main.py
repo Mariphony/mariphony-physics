@@ -17,6 +17,20 @@ from mariphony_physics.particle_motion import (
     plane_wave_particle_velocity,
     spherical_wave_particle_velocity,
 )
+from mariphony_physics.profiles import (
+    BathymetryProfile,
+    IsovelocityProfile,
+    MunkProfile,
+    SeaIceProfile,
+    SoundSpeedProfile,
+    ThermoclineProfile,
+)
+from mariphony_physics.ray_tracer import (
+    GaussianBeamConfig,
+    RayTraceResult,
+    SeafloorProperties,
+    trace_gaussian_beams,
+)
 from mariphony_physics.seawater import sound_absorption_db_per_km, sound_speed_m_s
 from mariphony_physics.tank_calibrator import (
     RectangularTank,
@@ -440,4 +454,80 @@ def _mode_response(mode: TankMode) -> TankModeResponse:
         ny=indices[1],
         nz=indices[2],
         frequency_hz=mode.frequency_hz,
+    )
+
+
+class PropagationProfileKind(StrEnum):
+    """Selectable canonical sound-speed profiles for ray tracing."""
+
+    MUNK = "munk"
+    THERMOCLINE = "thermocline"
+    ISOVELOCITY = "isovelocity"
+
+
+class RayTraceRequest(APIModel):
+    """Request payload for 2D Gaussian beam ray tracing and TL(r, z) grid."""
+
+    profile: PropagationProfileKind = PropagationProfileKind.MUNK
+    frequency_hz: float = Field(default=250.0, gt=0.0, le=500_000.0)
+    source_depth_m: float = Field(default=1000.0, gt=0.0)
+    max_range_m: float = Field(default=65_000.0, gt=0.0, le=200_000.0)
+    water_depth_m: float = Field(default=5000.0, gt=5.0, le=11_000.0)
+    n_rays: int = Field(default=41, ge=5, le=201)
+    min_angle_deg: float = Field(default=-15.0, ge=-80.0, le=80.0)
+    max_angle_deg: float = Field(default=15.0, ge=-80.0, le=80.0)
+    range_grid_count: int = Field(default=80, ge=8, le=240)
+    depth_grid_count: int = Field(default=40, ge=8, le=160)
+    ph: float = Field(default=8.1, ge=6.0, le=9.0)
+    ice_draft_m: float = Field(default=0.0, ge=0.0, le=30.0)
+    ice_reflection_loss_db: float = Field(default=2.0, ge=0.0, le=40.0)
+    bottom_sound_speed_m_s: float = Field(default=1650.0, gt=500.0, le=6000.0)
+    bottom_density_kg_m3: float = Field(default=1800.0, gt=500.0, le=4000.0)
+    bottom_attenuation_db_per_wavelength: float = Field(default=0.5, ge=0.0, le=10.0)
+
+
+@app.post("/v1/propagation/ray-trace", response_model=RayTraceResult)
+def propagation_ray_trace(request: RayTraceRequest) -> RayTraceResult:
+    """Compute 2D Gaussian beam ray paths and Transmission Loss TL(r, z)."""
+    ssp: SoundSpeedProfile
+    if request.profile is PropagationProfileKind.MUNK:
+        ssp = MunkProfile()
+    elif request.profile is PropagationProfileKind.THERMOCLINE:
+        ssp = ThermoclineProfile()
+    else:
+        ssp = IsovelocityProfile()
+
+    bathy = BathymetryProfile(
+        ranges_m=[0.0, request.max_range_m],
+        depths_m=[request.water_depth_m, request.water_depth_m],
+    )
+    ice = SeaIceProfile(
+        ranges_m=[0.0, request.max_range_m],
+        ice_draft_m=[request.ice_draft_m, request.ice_draft_m],
+        reflection_loss_db=request.ice_reflection_loss_db,
+    )
+    seafloor = SeafloorProperties(
+        sound_speed_m_s=request.bottom_sound_speed_m_s,
+        density_kg_m3=request.bottom_density_kg_m3,
+        attenuation_db_per_wavelength=request.bottom_attenuation_db_per_wavelength,
+    )
+    step_m = max(10.0, request.max_range_m / 300.0)
+    cfg = GaussianBeamConfig(
+        frequency_hz=request.frequency_hz,
+        source_depth_m=min(request.source_depth_m, request.water_depth_m - 1.0),
+        max_range_m=request.max_range_m,
+        n_rays=request.n_rays,
+        min_angle_deg=request.min_angle_deg,
+        max_angle_deg=request.max_angle_deg,
+        step_m=step_m,
+        range_grid_count=request.range_grid_count,
+        depth_grid_count=request.depth_grid_count,
+        ph=request.ph,
+    )
+    return trace_gaussian_beams(
+        profile=ssp,
+        bathymetry=bathy,
+        config=cfg,
+        seafloor=seafloor,
+        sea_ice=ice,
     )

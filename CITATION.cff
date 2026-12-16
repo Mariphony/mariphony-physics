@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+title: "mariphony-physics: SI-Unit Underwater Acoustics, 2D Gaussian Beam Ray Tracing, and Pekeris Normal Modes"
+message: "If you use mariphony-physics in your research, please cite it using this metadata."
+type: software
+authors:
+  - family-names: Saravanan
+    given-names: Anbu
+    alias: Alphalite07
+repository-code: "https://github.com/Mariphony/mariphony-physics"
+url: "https://github.com/Mariphony/mariphony-physics"
+license: Apache-2.0
+version: "0.2.0-dev"
+keywords:
+  - underwater-acoustics
+  - gaussian-beam-ray-tracing
+  - pekeris-waveguide
+  - ocean-acidification
+  - particle-motion
+  - computational-ocean-acoustics
+references:
+  - type: book
+    title: "Computational Ocean Acoustics"
+    authors:
+      - family-names: Jensen
+        given-names: Finn B.
+      - family-names: Kuperman
+        given-names: William A.
+      - family-names: Porter
+        given-names: Michael B.
+      - family-names: Schmidt
+        given-names: Henrik
+    edition: "2nd"
+    publisher:
+      name: "Springer"
+    year: 2011
+    doi: "10.1007/978-1-4419-8678-8"
