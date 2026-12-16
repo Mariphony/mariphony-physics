@@ -225,6 +225,7 @@ __marimo__/
 .streamlit/secrets.toml
 
 # Mariphony workspace & media artifacts
+!/web/src/lib/
 .venv/
 node_modules/
 dist/
