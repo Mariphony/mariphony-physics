@@ -146,7 +146,7 @@ class RiskScore(StrEnum):
 
 
 class StandingWaveGrid(APIModel):
-    """Normalized mid-depth pressure and particle-motion slice."""
+    """Normalized mid-depth pressure and harmonic particle-displacement (+∇p) slice."""
 
     x_m: list[float]
     y_m: list[float]
@@ -240,9 +240,7 @@ def absorption_sweep(request: AbsorptionRequest) -> AbsorptionResponse:
         for frequency in frequencies
     ]
     reference_index = int(np.argmin(np.abs(frequencies - 1000.0)))
-    range_gain_percent = (
-        baseline[reference_index] / target[reference_index] - 1.0
-    ) * 100.0
+    range_gain_percent = (baseline[reference_index] / target[reference_index] - 1.0) * 100.0
     return AbsorptionResponse(
         sound_speed_m_s=sound_speed_m_s(
             request.temperature_c,
@@ -274,11 +272,7 @@ def particle_motion_field(request: ParticleFieldRequest) -> ParticleFieldRespons
     )
     distances = np.geomspace(request.range_min_m, request.range_max_m, request.point_count)
     wave_number = 2.0 * pi * request.frequency_hz / sound_speed
-    pressures = (
-        request.source_pressure_pa_at_reference
-        * request.reference_distance_m
-        / distances
-    )
+    pressures = request.source_pressure_pa_at_reference * request.reference_distance_m / distances
     pressure_velocity = plane_wave_particle_velocity(
         pressures,
         request.density_kg_m3,
@@ -420,7 +414,7 @@ def _mode_slice(
     NDArray[np.float64],
     NDArray[np.float64],
 ]:
-    """Evaluate pressure mode and its spatial-gradient components."""
+    """Evaluate pressure mode and its spatial-gradient (+∇p, displacement-aligned) components."""
     nx, ny, nz = indices
     kx, ky = nx * pi / length, ny * pi / width
     vertical_index = nz + 0.5 if boundary is TankBoundaryCondition.PRESSURE_RELEASE_SURFACE else nz

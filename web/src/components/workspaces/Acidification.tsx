@@ -20,6 +20,7 @@ export function Acidification() {
   const [temperature, setTemperature] = useState(15)
   const [salinity, setSalinity] = useState(35)
   const [depth, setDepth] = useState(1000)
+  const [yScale, setYScale] = useState<'log' | 'value'>('log')
 
   const payload: AbsorptionRequest = {
     temperature_c: temperature,
@@ -72,7 +73,8 @@ export function Acidification() {
         minorSplitLine: { lineStyle: { color: 'rgba(255, 255, 255, 0.03)', width: 1 } },
       },
       yAxis: {
-        type: 'value',
+        type: yScale,
+        min: yScale === 'log' ? 1e-3 : 0,
         name: 'dB/km',
         nameTextStyle: axisName,
         axisLabel: axisTick,
@@ -107,7 +109,7 @@ export function Acidification() {
         },
       ],
     }),
-    [data, targetPh],
+    [data, targetPh, yScale],
   )
 
   const referenceDelta =
@@ -201,8 +203,26 @@ export function Acidification() {
           <Panel
             label="Absorption response"
             action={
-              <span className="panel-meta">
-                {temperature.toFixed(1)} °C · {salinity.toFixed(1)} PSU · {depth.toFixed(0)} m
+              <span className="panel-tools">
+                <span className="seg" role="group" aria-label="Y scale">
+                  <button
+                    type="button"
+                    aria-pressed={yScale === 'log'}
+                    onClick={() => setYScale('log')}
+                  >
+                    Log
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={yScale === 'value'}
+                    onClick={() => setYScale('value')}
+                  >
+                    Linear
+                  </button>
+                </span>
+                <span className="panel-meta">
+                  {temperature.toFixed(1)} °C · {salinity.toFixed(1)} PSU · {depth.toFixed(0)} m
+                </span>
               </span>
             }
           >

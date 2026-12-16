@@ -55,15 +55,26 @@ export function TankCalibrator() {
       series: [
         {
           type: 'scatter',
-          symbolSize: 6,
-          itemStyle: { color: INK.pressure, opacity: 0.9 },
-          data: (data?.modes ?? []).map((mode) => [
-            mode.frequency_hz,
-            0.5 + (mode.nz % 3) * 0.14,
-          ]),
+          data: (data?.modes ?? []).map((mode) => {
+            const isNearest =
+              nearest &&
+              mode.nx === nearest.nx &&
+              mode.ny === nearest.ny &&
+              mode.nz === nearest.nz
+            return {
+              value: [mode.frequency_hz, 0.5 + (mode.nz % 3) * 0.14, mode.nx, mode.ny, mode.nz],
+              symbolSize: isNearest ? 10 : 6,
+              itemStyle: {
+                color: isNearest ? INK.motion : INK.pressure,
+                opacity: isNearest ? 1 : 0.85,
+                borderColor: isNearest ? '#FAFAFA' : undefined,
+                borderWidth: isNearest ? 1.5 : 0,
+              },
+            }
+          }),
           emphasis: {
             itemStyle: { color: '#FAFAFA', opacity: 1 },
-            scale: 1.6,
+            scale: 1.5,
             label: { show: false },
           },
           markLine: {
@@ -99,11 +110,15 @@ export function TankCalibrator() {
             ],
           },
           tooltip: {
-            formatter: () => {
-              if (!nearest) return ''
-              return `Mode ${nearest.nx}·${nearest.ny}·${nearest.nz}<br/>${nearest.frequency_hz.toFixed(
-                1,
-              )} Hz`
+            formatter: (params: unknown) => {
+              const item = params as { value?: unknown } | null
+              const vals = Array.isArray(item?.value) ? item.value : null
+              if (!vals || vals.length < 5) return ''
+              const freq = Number(vals[0])
+              const nx = Number(vals[2])
+              const ny = Number(vals[3])
+              const nz = Number(vals[4])
+              return `Mode ${nx}·${ny}·${nz}<br/>${freq.toFixed(1)} Hz`
             },
           },
         },
@@ -222,7 +237,13 @@ export function TankCalibrator() {
           <Readout
             label="Experiment risk"
             value={data ? data.risk_score.replace('SEVERE_ARTIFACT', 'SEVERE').replace('_', ' ') : '—'}
-            tone={data?.risk_score === 'SEVERE_ARTIFACT' ? 'alert' : 'neutral'}
+            tone={
+              data?.risk_score === 'SEVERE_ARTIFACT'
+                ? 'alert'
+                : data?.risk_score === 'CAUTION'
+                  ? 'motion'
+                  : 'neutral'
+            }
             detail={
               data ? `Detuning ${(data.relative_detuning * 100).toFixed(1)} %` : undefined
             }
@@ -273,6 +294,7 @@ export function TankCalibrator() {
                 length={dimensions.length_m}
                 width={dimensions.width_m}
                 depth={payload.water_depth_m}
+                wallHeight={dimensions.height_m}
               />
             )}
           </Panel>

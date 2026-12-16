@@ -1,0 +1,61 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mariphony-physics"
+version = "0.1.0"
+description = "SI-unit underwater acoustics equations and calibration tools for Mariphony."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+dependencies = [
+    "mariphony-spec>=0.1.0",
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "pydantic>=2.7",
+]
+
+[project.optional-dependencies]
+api = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+]
+dev = [
+    "httpx>=0.27",
+    "pytest>=8.2",
+    "ruff>=0.6",
+    "mypy>=1.10",
+    "scipy-stubs>=1.11",
+]
+
+[tool.uv.sources]
+mariphony-spec = { git = "https://github.com/Mariphony/mariphony-spec.git" }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mariphony_physics"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "SIM", "RUF", "ANN", "D"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D", "ANN"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["api", "src", "tests"]
+warn_unreachable = true

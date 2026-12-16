@@ -1,6 +1,6 @@
 import { OrbitControls } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import type { StandingWaveSlice } from '../types'
 
@@ -10,6 +10,7 @@ interface TankSceneProps {
   length: number
   width: number
   depth: number
+  wallHeight?: number
 }
 
 const PRESSURE = new THREE.Color('#38BDF8')
@@ -63,6 +64,8 @@ function FieldSlice({
     return mesh
   }, [field, length, slice, width])
 
+  useEffect(() => () => geometry.dispose(), [geometry])
+
   return (
     <mesh geometry={geometry} position={[0, 0, slice.z_m]}>
       <meshStandardMaterial
@@ -75,30 +78,54 @@ function FieldSlice({
   )
 }
 
-function TankWireframe({ length, width, depth }: Pick<TankSceneProps, 'length' | 'width' | 'depth'>) {
-  const edges = useMemo(
-    () => new THREE.EdgesGeometry(new THREE.BoxGeometry(length, width, depth)),
-    [depth, length, width],
-  )
+function TankWireframe({
+  length,
+  width,
+  depth,
+  wallHeight,
+}: Pick<TankSceneProps, 'length' | 'width' | 'depth' | 'wallHeight'>) {
+  const height = wallHeight ?? depth
+  const wallEdges = useMemo(() => {
+    const box = new THREE.BoxGeometry(length, width, height)
+    const edges = new THREE.EdgesGeometry(box)
+    box.dispose()
+    return edges
+  }, [height, length, width])
+
+  const waterEdges = useMemo(() => {
+    const plane = new THREE.PlaneGeometry(length, width)
+    const edges = new THREE.EdgesGeometry(plane)
+    plane.dispose()
+    return edges
+  }, [length, width])
+
+  useEffect(() => () => wallEdges.dispose(), [wallEdges])
+  useEffect(() => () => waterEdges.dispose(), [waterEdges])
 
   return (
-    <lineSegments geometry={edges} position={[0, 0, depth / 2]}>
-      <lineBasicMaterial color="#4A4A52" transparent opacity={0.7} />
-    </lineSegments>
+    <>
+      <lineSegments geometry={wallEdges} position={[0, 0, height / 2]}>
+        <lineBasicMaterial color="#4A4A52" transparent opacity={0.7} />
+      </lineSegments>
+      <lineSegments geometry={waterEdges} position={[0, 0, depth]}>
+        <lineBasicMaterial color="#38BDF8" transparent opacity={0.65} />
+      </lineSegments>
+    </>
   )
 }
 
-export function TankScene({ slice, field, length, width, depth }: TankSceneProps) {
+export function TankScene({ slice, field, length, width, depth, wallHeight }: TankSceneProps) {
+  const outerH = wallHeight ?? depth
   return (
-    <div className="scene-host" role="img" aria-label="Interactive 3D tank mode field">
+    <div className="scene-host" role="region" aria-label="Interactive 3D tank mode field">
       <Canvas
-        camera={{ position: [length * 1.7, -width * 2, depth * 1.5], up: [0, 0, 1], fov: 38 }}
+        camera={{ position: [length * 1.7, -width * 2, outerH * 1.5], up: [0, 0, 1], fov: 38 }}
         dpr={[1, 1.5]}
         gl={{ antialias: true, alpha: true }}
       >
         <ambientLight intensity={1.6} />
         <directionalLight position={[2, -3, 5]} intensity={1.2} />
-        <TankWireframe length={length} width={width} depth={depth} />
+        <TankWireframe length={length} width={width} depth={depth} wallHeight={outerH} />
         <FieldSlice slice={slice} field={field} length={length} width={width} />
         <gridHelper
           args={[Math.max(length, width) * 1.5, 10, '#2A2A30', '#1B1B20']}

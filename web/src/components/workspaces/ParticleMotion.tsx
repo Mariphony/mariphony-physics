@@ -41,7 +41,7 @@ export function ParticleMotion() {
   const option = useMemo<EChartsOption>(
     () => ({
       ...baseOption('axis'),
-      grid: { top: 58, left: 52, right: 58, bottom: 46 },
+      grid: { top: 58, left: 58, right: 124, bottom: 46 },
       legend: {
         ...legendStyle,
         top: 10,
@@ -64,7 +64,11 @@ export function ParticleMotion() {
           type: 'log',
           name: 'Pa',
           nameTextStyle: axisName,
-          axisLabel: { ...axisTick, showMinLabel: false },
+          axisLabel: {
+            ...axisTick,
+            showMinLabel: false,
+            formatter: (v: number) => v.toExponential(0),
+          },
           axisLine,
           axisTick: { show: false },
           splitLine,
@@ -75,7 +79,11 @@ export function ParticleMotion() {
           name: 'm/s',
           nameTextStyle: axisName,
           position: 'right',
-          axisLabel: { ...axisTick, showMinLabel: false },
+          axisLabel: {
+            ...axisTick,
+            showMinLabel: false,
+            formatter: (v: number) => v.toExponential(0),
+          },
           axisLine,
           axisTick: { show: false },
           splitLine: { show: false },
@@ -85,9 +93,13 @@ export function ParticleMotion() {
           name: 'm/s²',
           nameTextStyle: axisName,
           position: 'right',
-          offset: 48,
-          axisLabel: { show: false },
-          axisLine: { show: false },
+          offset: 62,
+          axisLabel: {
+            ...axisTick,
+            showMinLabel: false,
+            formatter: (v: number) => v.toExponential(0),
+          },
+          axisLine,
           axisTick: { show: false },
           splitLine: { show: false },
         },
@@ -204,14 +216,14 @@ export function ParticleMotion() {
           <Readout
             label="Velocity boost"
             value={
-              data?.near_field_boost_ratio_approx[0] !== undefined
-                ? data.near_field_boost_ratio_approx[0].toFixed(2)
+              data?.velocity_boost_ratio[0] !== undefined
+                ? data.velocity_boost_ratio[0].toFixed(2)
                 : '—'
             }
             unit="×"
-            tone="pressure"
+            tone="motion"
             detail={
-              data ? `at ${data.distance_m[0]?.toFixed(2) ?? '—'} m` : undefined
+              data ? `√(1 + (kr)⁻²) at ${data.distance_m[0]?.toFixed(2) ?? '—'} m` : undefined
             }
           />
         </div>

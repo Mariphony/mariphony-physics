@@ -8,32 +8,48 @@ interface RequestState<T> {
   retry: () => void
 }
 
+interface StoredState<T> {
+  key: string
+  data: T | null
+  error: string | null
+  loading: boolean
+}
+
 export function useDebouncedRequest<T>(
   path: string,
   payload: object,
   delayMs = 220,
 ): RequestState<T> {
-  const [data, setData] = useState<T | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [retryCount, setRetryCount] = useState(0)
   const payloadKey = JSON.stringify(payload)
+  const [retryCount, setRetryCount] = useState(0)
+  const requestKey = JSON.stringify([path, payloadKey, retryCount])
+  const [stored, setStored] = useState<StoredState<T>>({
+    key: '',
+    data: null,
+    error: null,
+    loading: true,
+  })
 
   useEffect(() => {
     const controller = new AbortController()
     const timer = window.setTimeout(() => {
-      setLoading(true)
-      setError(null)
-      setData(null)
+      setStored((prev) => ({
+        key: requestKey,
+        data: prev.data,
+        error: null,
+        loading: prev.data === null,
+      }))
       void postJson<T>(path, JSON.parse(payloadKey) as object, controller.signal)
-        .then(setData)
+        .then((data) => setStored({ key: requestKey, data, error: null, loading: false }))
         .catch((cause: unknown) => {
           if (!controller.signal.aborted) {
-            setError(cause instanceof Error ? cause.message : 'Unexpected API error')
+            setStored((prev) => ({
+              key: requestKey,
+              data: prev.data,
+              error: cause instanceof Error ? cause.message : 'Unexpected API error',
+              loading: false,
+            }))
           }
-        })
-        .finally(() => {
-          if (!controller.signal.aborted) setLoading(false)
         })
     }, delayMs)
 
@@ -41,7 +57,14 @@ export function useDebouncedRequest<T>(
       window.clearTimeout(timer)
       controller.abort()
     }
-  }, [delayMs, path, payloadKey, retryCount])
+  }, [delayMs, path, payloadKey, requestKey])
 
-  return { data, error, loading, retry: () => setRetryCount((count) => count + 1) }
+  const retry = () => setRetryCount((count) => count + 1)
+  const current = stored.key === requestKey
+  return {
+    data: stored.data,
+    error: current ? stored.error : null,
+    loading: stored.data === null && (!current || stored.loading),
+    retry,
+  }
 }
