@@ -12,6 +12,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from numpy.typing import NDArray
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from mariphony_physics.localization import (
+    Tdoa3DResult,
+    VectorDoaResult,
+    estimate_vector_doa,
+    localize_tdoa_3d,
+)
 from mariphony_physics.particle_motion import (
     plane_wave_particle_acceleration,
     plane_wave_particle_velocity,
@@ -530,4 +536,48 @@ def propagation_ray_trace(request: RayTraceRequest) -> RayTraceResult:
         config=cfg,
         seafloor=seafloor,
         sea_ice=ice,
+    )
+
+
+class VectorDoaRequest(APIModel):
+    """Collocated 4-channel (P, Vx, Vy, Vz) waveforms for active-intensity DOA."""
+
+    pressure: list[float] = Field(min_length=8)
+    velocity_xyz: list[list[float]] = Field(min_length=3)
+    sample_rate_hz: float = Field(gt=0.0, le=2_000_000.0)
+    freq_band_hz: tuple[float, float] | None = None
+    pointing_to_source: bool = True
+
+
+class Tdoa3DRequest(APIModel):
+    """3D hydrophone array geometry and observed TDOA delays."""
+
+    sensor_positions_xyz_m: list[tuple[float, float, float]] = Field(min_length=4)
+    delays_s: list[float] = Field(min_length=3)
+    sound_speed_m_s: float = Field(default=1500.0, gt=500.0, le=3000.0)
+    timing_sigma_s: float = Field(default=1e-4, gt=0.0, le=1.0)
+    initial_guess_xyz_m: tuple[float, float, float] | None = None
+
+
+@app.post("/v1/localization/vector-doa", response_model=VectorDoaResult)
+def localization_vector_doa(request: VectorDoaRequest) -> VectorDoaResult:
+    """Estimate 3D Direction-of-Arrival from a collocated vector sensor."""
+    return estimate_vector_doa(
+        pressure=request.pressure,
+        velocity_xyz=request.velocity_xyz,
+        sample_rate_hz=request.sample_rate_hz,
+        freq_band_hz=request.freq_band_hz,
+        pointing_to_source=request.pointing_to_source,
+    )
+
+
+@app.post("/v1/localization/tdoa-3d", response_model=Tdoa3DResult)
+def localization_tdoa_3d(request: Tdoa3DRequest) -> Tdoa3DResult:
+    """Solve 3D hyperbolic TDOA source position and GDOP."""
+    return localize_tdoa_3d(
+        sensor_positions_xyz_m=request.sensor_positions_xyz_m,
+        delays_s=request.delays_s,
+        sound_speed_m_s=request.sound_speed_m_s,
+        timing_sigma_s=request.timing_sigma_s,
+        initial_guess_xyz_m=request.initial_guess_xyz_m,
     )

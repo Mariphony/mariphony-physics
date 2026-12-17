@@ -57,8 +57,12 @@ uv run --extra api uvicorn api.main:app --host 127.0.0.1 --port 8000
 | `/v1/particle-motion/field` | `POST` | Spherical vs. plane-wave particle velocity, acceleration, and impedance across range |
 | `/v1/tank/calibrate` | `POST` | Rectangular cavity eigenfrequencies, Schroeder cutoff, standing-wave slice, and detuning risk |
 | `/v1/propagation/ray-trace` | `POST` | 2D Gaussian beam ray paths + coherent/incoherent `TL(r, z)` grid (Munk / thermocline / isovelocity, sea-ice & bathymetry) |
+| `/v1/localization/vector-doa` | `POST` | 4-channel `(P, Vx, Vy, Vz)` cross-spectral active-intensity 3D DOA (Nehorai & Paldi 1994) |
+| `/v1/localization/tdoa-3d` | `POST` | 3D hyperbolic TDOA source localization with analytical Jacobian GDOP & error bars (Spiesberger & Fristrup 1990) |
 
 </details>
+
+![Vector-sensor DOA and 3D TDOA localization benchmark](docs/assets/localization_doa_tdoa.png)
 
 ---
 
@@ -74,6 +78,9 @@ Machine-readable citation metadata is provided in [`CITATION.cff`](CITATION.cff)
 | Ocean acidification low-frequency noise amplification | Hester, K. C., Peltzer, E. T., Kirkwood, W. J., & Brewer, P. G. (2008). Unanticipated consequences of ocean acidification: A noisier ocean at lower pH. *Geophysical Research Letters*, 35(19), L19601. https://doi.org/10.1029/2008GL034913 |
 | Ecological relevance of particle velocity & acceleration | Nedelec, S. L., et al. (2016). *Methods in Ecology and Evolution*, 7(7), 836–842 (https://doi.org/10.1111/2041-210X.12544); Popper, A. N., & Hawkins, A. D. (2018). *JASA*, 143(1), 470–488 (https://doi.org/10.1121/1.5021594). |
 | Small-tank standing-wave artifacts & modal calibration | Rogers, P. H., et al. (2016). Parvulescu Revisited: Small Tank Acoustics for Bioacousticians. In *The Effects of Noise on Aquatic Life II* (Vol. 875, pp. 933–941). Springer. https://doi.org/10.1007/978-1-4939-2981-8_115 |
+| Collocated 4-channel vector-sensor 3D DOA (`estimate_vector_doa`) | Nehorai, A., & Paldi, E. (1994). Acoustic vector-sensor array processing. *IEEE Transactions on Signal Processing*, 42(9), 2481–2491. https://doi.org/10.1109/78.317869 |
+| Generalized Cross-Correlation with Phase Transform (`gcc_phat_delay`) | Knapp, C. H., & Carter, G. C. (1976). The generalized correlation method for estimation of time delay. *IEEE Transactions on Acoustics, Speech, and Signal Processing*, 24(4), 320–327. https://doi.org/10.1109/TASSP.1976.1162830 |
+| 3D hyperbolic TDOA passive whale localization & GDOP (`localize_tdoa_3d`) | Spiesberger, J. L., & Fristrup, K. M. (1990). Passive localization of calling animals and sensing of their acoustic environment using acoustic tomography. *The American Naturalist*, 135(1), 107–153. https://doi.org/10.1086/285035 |
 
 ---
 

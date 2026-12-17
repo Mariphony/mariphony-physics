@@ -1,5 +1,15 @@
 """SI-unit underwater acoustics tools for the Mariphony ecosystem."""
 
+from mariphony_physics.localization import (
+    GccPhatResult,
+    Tdoa3DResult,
+    Triangulation2DResult,
+    VectorDoaResult,
+    estimate_vector_doa,
+    gcc_phat_delay,
+    localize_tdoa_3d,
+    triangulate_bearings_2d,
+)
 from mariphony_physics.particle_motion import (
     differentiate_particle_velocity,
     plane_wave_particle_acceleration,
@@ -53,6 +63,7 @@ __all__ = [
     "AbsorptionComponents",
     "BathymetryProfile",
     "GaussianBeamConfig",
+    "GccPhatResult",
     "IsovelocityProfile",
     "MunkProfile",
     "PekerisMode",
@@ -64,11 +75,17 @@ __all__ = [
     "SeafloorProperties",
     "SoundSpeedProfile",
     "TankBoundaryCondition",
+    "Tdoa3DResult",
     "ThermoclineProfile",
+    "Triangulation2DResult",
+    "VectorDoaResult",
     "assess_experiment_frequency",
     "differentiate_particle_velocity",
+    "estimate_vector_doa",
     "evaluate_mode_shape",
     "francois_garrison_components",
+    "gcc_phat_delay",
+    "localize_tdoa_3d",
     "pekeris_cutoff_frequency_hz",
     "pekeris_mode_count",
     "pekeris_transmission_loss_db",
@@ -86,4 +103,5 @@ __all__ = [
     "spherical_wave_particle_velocity",
     "spherical_wave_specific_impedance",
     "trace_gaussian_beams",
+    "triangulate_bearings_2d",
 ]

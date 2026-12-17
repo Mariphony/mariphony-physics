@@ -1,0 +1,34 @@
+{
+  "title": "mariphony-physics: Underwater Acoustics Physics, 2D Ray Tracing & 3D Localization Engine",
+  "description": "Open-source SI-unit underwater acoustics engine implementing pH-aware Francois-Garrison seawater absorption, spherical near-field particle motion, rectangular tank modal calibration, 2D Gaussian beam ray tracing, Pekeris normal modes, vector-sensor 3D DOA (Nehorai & Paldi 1994), GCC-PHAT (Knapp & Carter 1976), and 3D hyperbolic TDOA localization (Spiesberger & Fristrup 1990).",
+  "upload_type": "software",
+  "version": "0.2.0",
+  "license": "Apache-2.0",
+  "creators": [
+    {
+      "name": "Saravanan, Anbu",
+      "affiliation": "Mariphony (GitHub: @Alphalite07)"
+    }
+  ],
+  "keywords": [
+    "underwater-acoustics",
+    "marine-bioacoustics",
+    "particle-motion",
+    "ocean-acidification",
+    "vector-sensor-doa",
+    "tdoa-localization",
+    "ray-tracing"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/Mariphony/mariphony-physics",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://mariphony.github.io",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    }
+  ]
+}
