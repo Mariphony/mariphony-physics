@@ -1,7 +1,7 @@
 # mariphony-physics
 
 <p>
-  <img src="https://img.shields.io/badge/release-v0.2.0--dev-0F0F12?style=flat-square&labelColor=09090B&color=38BDF8" alt="v0.2.0-dev" />
+  <img src="https://img.shields.io/badge/release-v0.2.0--dev-0F0F12?style=flat-square&labelColor=09090B&color=38BDF8" alt="v0.2.0-dev" /> [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25317145.svg)](https://doi.org/10.5281/zenodo.25317145)
   <img src="https://img.shields.io/badge/service-FastAPI%20%3A8000-0F0F12?style=flat-square&labelColor=09090B&color=38BDF8" alt="FastAPI :8000" />
   <img src="https://img.shields.io/badge/solvers-Gaussian%20Beam%20%C2%B7%20Pekeris%20%C2%B7%20Tank-0F0F12?style=flat-square&labelColor=09090B&color=F59E0B" alt="Solvers" />
   <img src="https://img.shields.io/badge/license-Apache--2.0-0F0F12?style=flat-square&labelColor=09090B&color=A1A1AA" alt="Apache-2.0" />
